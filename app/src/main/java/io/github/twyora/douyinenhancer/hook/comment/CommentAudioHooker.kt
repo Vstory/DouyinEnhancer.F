@@ -11,7 +11,7 @@ import io.github.twyora.douyinenhancer.config.ConfigManager
 import io.github.twyora.douyinenhancer.hook.DouyinPackage
 import io.github.twyora.douyinenhancer.hook.HookOnMainProcess
 import io.github.twyora.douyinenhancer.utils.crypto.md5Hex
-import io.github.twyora.douyinenhancer.utils.file.FileTypeDetector
+import io.github.twyora.douyinenhancer.utils.file.MimeTypeDetector
 import io.github.twyora.douyinenhancer.utils.hook.HookTransaction
 import io.github.twyora.douyinenhancer.utils.reflect.getFieldOrNull
 import io.github.twyora.douyinenhancer.utils.reflect.invokeMethodOnlyQuietly
@@ -198,21 +198,20 @@ object CommentAudioHooker : YukiBaseHooker() {
                 YLog.error("$TAG: failed to get downloaded audio file path")
                 return@intercept proceed()
             }
-            val ftypeInfo = FileTypeDetector.detect(sourcePath)
+            val ftypeInfo = MimeTypeDetector.default.detect(sourcePath).getOrThrow()
 
-            // TODO: mp42 downloads from video-backed audio URLs are saved as mp3 for now;
-            //  detect the real audio format instead of hardcoding MIME and extension.
             val dlUrl = downloadInfo.getFieldOrNull<String>(
                 packageInstance.downloadInfo.url()
-            ) ?: ""
-            if (
-                !listOf("audio/", "video/").any {
-                    ftypeInfo.mimeType.startsWith(it)
-                }
-            ) {
-                YLog.error("$TAG: audio MIME type restricted: ${ftypeInfo.mimeType}")
+            ) ?: run {
+                YLog.error("$TAG: failed to get download url from download info")
                 return@intercept proceed()
             }
+            if (!ftypeInfo.mimeType.startsWith("audio/")) {
+                YLog.warn("$TAG: not an audio file, MIME type: ${ftypeInfo.mimeType}")
+                return@intercept proceed()
+            }
+
+            YLog.info("$TAG: detected audio file, MIME type: ${ftypeInfo.mimeType}")
 
             val context = instance.getFieldOrNull(
                 packageInstance.commentImageSaveDownloadListener.listenerProviderParam()
@@ -225,7 +224,7 @@ object CommentAudioHooker : YukiBaseHooker() {
 
             val targetFileName = "audio_${
                 (dlUrl + System.currentTimeMillis().toString()).md5Hex()
-            }.mp3".also {
+            }${ftypeInfo.dotExtensions?.firstOrNull() ?: ".mp3"}".also {
                 if (verbose) {
                     YLog.debug("$TAG: audio file name: $it")
                 }
@@ -234,7 +233,7 @@ object CommentAudioHooker : YukiBaseHooker() {
                 packageInstance.ugFileUtils.getAudioUri(),
                 context,
                 targetFileName,
-                "audio/mpeg",
+                ftypeInfo.mimeType,
                 "Music/douyin/audio",
                 instance.getFieldOrNull(
                     packageInstance.commentImageSaveDownloadListener.listenerProviderParam()
@@ -244,7 +243,7 @@ object CommentAudioHooker : YukiBaseHooker() {
             )?.takeIf {
                 it != Uri.EMPTY
             } ?: run {
-                YLog.error("$TAG: audioUri is null or empty")
+                YLog.error("$TAG: audio uri is null or empty")
                 return@intercept proceed()
             }
 

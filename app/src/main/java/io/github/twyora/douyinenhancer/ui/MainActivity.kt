@@ -623,6 +623,9 @@ class MainActivity : ComponentActivity() {
                 },
                 onRemoveMultiImageWatermarkChange = {
                     vm.setRemoveMultiImageWatermark(it)
+                },
+                onUnfilterTodayPubDownloadChange = {
+                    vm.setUnfilterTodayPubDownload(it)
                 }
             )
         }
@@ -645,6 +648,9 @@ class MainActivity : ComponentActivity() {
                 },
                 onBlockResumePlaybackChange = {
                     vm.setBlockResumePlayback(it)
+                },
+                onKeepInheritedSpeedChange = {
+                    vm.setKeepInheritedSpeed(it)
                 }
             )
         }

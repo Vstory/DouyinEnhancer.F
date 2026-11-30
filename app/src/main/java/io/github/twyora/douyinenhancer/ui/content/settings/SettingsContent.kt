@@ -95,6 +95,14 @@ fun SettingsContentSaveSection(
         ) {
             saveActions.onRemoveMultiImageWatermarkChange(it)
         }
+
+        SwitchPreferenceItem(
+            title = stringResource(R.string.pref_save_unfilter_today_pub_download_title),
+            summary = stringResource(R.string.pref_save_unfilter_today_pub_download_summary),
+            checked = saveState.unfilterTodayPubDownload
+        ) {
+            saveActions.onUnfilterTodayPubDownloadChange(it)
+        }
     }
 }
 
@@ -302,7 +310,7 @@ fun SettingsContentModuleSection(
     }
 }
 
-@Preview
+@Preview(locale = "zh")
 @Composable
 fun SettingsContentPreview() {
     SettingsContent(
@@ -313,7 +321,8 @@ fun SettingsContentPreview() {
                 downloadCommentAudio = false,
                 removeVideoWatermark = false,
                 bypassVideoDownload = false,
-                removeMultiImageWatermark = false
+                removeMultiImageWatermark = false,
+                unfilterTodayPubDownload = false
             ),
             SettingsContentFeedConfig(
                 disableDoubleTapDigg = false,
@@ -326,6 +335,44 @@ fun SettingsContentPreview() {
             SettingsContentUiConfig(keepDanmakuVisible = false, hideFollowButton = false, keepCleanMode = false),
             SettingsContentModuleConfig(hiddenFeature = false, disableVerbose = false)
         ),
-        actions = SettingsContentActions()
+        actions = SettingsContentActions(
+            saveActions = SettingsContentSaveActions(
+                onPurifyCommentImageChange = {},
+                onUnlockCommentEmojiChange = {},
+                onDownloadCommentAudioChange = {},
+                onRemoveVideoWatermarkChange = {},
+                onBypassVideoDownloadChange = {},
+                onRemoveMultiImageWatermarkChange = {},
+                onUnfilterTodayPubDownloadChange = {}
+            ),
+            feedActions = SettingsContentFeedActions(
+                onNavigateToRecommendedFeedFilter = {},
+                onDisableDoubleTapDiggChange = {},
+                onDoubleTabOpenCommentChange = {},
+                onBypassListenAwemeChange = {},
+                onBlockAutoReplayChange = {},
+                onBlockResumePlaybackChange = {},
+                onKeepInheritedSpeedChange = {}
+            ),
+            uiActions = SettingsContentUiActions(
+                onNavigateToPlaybackComponent = {},
+                onNavigateToHomeTab = {},
+                onNavigateToHomeTopCornerEntrance = {},
+                onKeepDanmakuVisibleChange = {},
+                onHideFollowButtonChange = {},
+                onKeepCleanModeChange = {}
+            ),
+            configActions = SettingsContentConfigActions(
+                onExportConfig = {},
+                onImportConfig = {}
+            ),
+            moduleActions = SettingsContentModuleActions(
+                onHiddenFeatureChange = {},
+                onDisableVerboseChange = {},
+                onResetMapping = {},
+                onLoadCustomMapping = {},
+                onClearCustomMapping = {}
+            )
+        )
     )
 }
